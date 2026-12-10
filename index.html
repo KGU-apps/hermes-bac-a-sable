@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Date du jour</title>
+<style>
+body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f5f7fa;color:#222}
+main{text-align:center;padding:2rem}
+#date-du-jour{font-size:1.8rem;text-transform:capitalize}
+</style>
+</head>
+<body>
+<main>
+<h1>Nous sommes le</h1>
+<p id="date-du-jour">…</p>
+</main>
+<script>
+document.getElementById('date-du-jour').textContent =
+  new Date().toLocaleDateString('fr-FR', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+</body>
+</html>
