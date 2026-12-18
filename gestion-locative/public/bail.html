@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bail — gestion locative</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/">Tableau de bord</a>
+      <a href="/bail.html" aria-current="page">Bail</a>
+      <a href="/journal.html">Journal</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Bail</h1>
+    <div id="connexion" hidden></div>
+    <div id="messages"></div>
+    <p class="doux">Le nom, l'adresse et le mail du locataire ne sont stockés que dans la base locale chiffrée.</p>
+    <form id="formulaire">
+      <label>Nom du locataire<input name="locataire_nom" autocomplete="off"></label>
+      <label>Mail du locataire<input name="locataire_email" type="email"></label>
+      <label>Adresse du logement<input name="adresse"></label>
+      <div class="rangee">
+        <label>Code postal<input name="code_postal" inputmode="numeric" maxlength="5"></label>
+        <label>Ville<input name="ville"></label>
+      </div>
+      <div class="rangee">
+        <label>Début<input name="debut" type="date" required></label>
+        <label>Fin prévue<input name="fin" type="date" required></label>
+      </div>
+      <div class="rangee">
+        <label>Loyer hors charges (centimes)<input name="loyer_hc" inputmode="numeric" required></label>
+        <label>Provisions (centimes)<input name="provisions" inputmode="numeric" value="0"></label>
+      </div>
+      <div class="rangee">
+        <label>Jour d'échéance<input name="jour_echeance" inputmode="numeric" min="1" max="31" value="3" required></label>
+        <label>Dépôt de garantie (centimes)<input name="depot" inputmode="numeric" value="0"></label>
+      </div>
+      <label>Clause de révision<select name="clause_revision"><option value="0">non</option><option value="1">oui</option></select></label>
+      <div class="rangee">
+        <label>Trimestre IRL de référence<input name="trimestre_irl" placeholder="2026-T2"></label>
+        <label>IRL de référence<input name="irl_valeur_reference" inputmode="decimal"></label>
+      </div>
+      <label>Statut<select name="statut"><option value="actif">actif</option><option value="preavis">préavis</option><option value="clos">clos</option></select></label>
+      <div class="rangee">
+        <button class="principal" type="submit">Enregistrer</button>
+        <span class="doux" id="total"></span>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="/bail.js"></script>
+</body>
+</html>

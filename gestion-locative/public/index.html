@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau de bord — gestion locative</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/" aria-current="page">Tableau de bord</a>
+      <a href="/bail.html">Bail</a>
+      <a href="/journal.html">Journal</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Tableau de bord</h1>
+    <div id="connexion" hidden></div>
+    <div id="messages"></div>
+
+    <section class="carte" id="entete"></section>
+
+    <h2>Appels du mois et en attente</h2>
+    <div class="carte" id="appels"></div>
+
+    <h2>Échéances du bail</h2>
+    <div class="carte" id="echeances"></div>
+  </main>
+  <script type="module" src="/tableau.js"></script>
+</body>
+</html>
