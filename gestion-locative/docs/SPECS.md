@@ -4,23 +4,15 @@ Version 0.1 — 2026-12-18 — statut : **à valider**
 
 Complète `BRIEF.md`. Les règles de droit citées ont été consultées le 2026-12-18 ; chacune est centralisée dans `src/regles/` avec sa source, son trimestre d'application et un test de non-régression.
 
-## 1. Architecture
+## 1. Architecture — retenue : tout en local, accès par tunnel privé
 
-Trois variantes. **Recommandation : B**, repli sur A si le commanditaire refuse un hébergement tiers.
+Décidé le 2026-12-18. L'application tourne sur la machine always-on du bailleur, en local, derrière un tunnel privé à URL stable (Tailscale Funnel, hôte `*.ts.net`) qui sert uniquement deux usages : le tableau de bord du bailleur et la page de confirmation du locataire.
 
-| | A — Tout local | B — App statique + Supabase | C — GitHub Actions + Supabase |
-|---|---|---|---|
-| Hébergement | Serveur sur la machine always-on du bailleur | GitHub Pages (UI) + Supabase EU (Postgres, auth, edge functions) | Idem B, cron porté par Actions |
-| Disponibilité | dépend de la machine | 24/7 | 24/7 mais cron imprécis (±15 min) et suspendu après 60 j d'inactivité du dépôt |
-| Données | fichier SQLite sur disque chiffré | Postgres géré, RLS, sauvegardes chiffrées | idem |
-| Secrets | fichier local | Supabase + fonction d'envoi | Supabase + secrets GitHub |
-| Accès mobile hors du domicile | tunnel privé à maintenir | natif, URL publique + auth | natif |
-| Complexité | moyenne (serveur à surveiller) | faible | faible mais fragile |
-| Coût | 0 € | 0 € (offre gratuite) | idem |
+Composants : un seul processus Node.js 22 (Express) qui sert l'UI statique, l'API et le planificateur interne (création des appels, relances, rappels d'échéances), une base SQLite chiffrée en WAL, un rendu de mail et un client SMTP du service transactionnel retenu. Un service `launchd` redémarre le processus au boot et en cas de crash. Sauvegarde quotidienne chiffrée vers un disque externe, plus une copie hors machine.
 
-La variante B n'expose que le code sur une URL publique : l'UI est une coquille HTML/JS, toute lecture passe par l'API Supabase et la RLS. Rien de nominatif n'est dans le dépôt.
+Conséquences assumées : la disponibilité dépend de la machine (une coupure = envoi retardé, rattrapé au redémarrage par le planificateur, qui rejoue les tâches échues non faites) ; l'URL publique du tunnel est fixe, elle est indispensable pour des liens de confirmation stables ; aucune donnée ne sort de la machine hors envoi SMTP et sauvegarde chiffrée.
 
-## 2. Modèle de données (Postgres, schéma `gl`)
+## 2. Modèle de données (SQLite, chiffrée)
 
 Toutes les tables portent `created_at`, `updated_at`, et `bail_id` en cascade.
 
@@ -36,13 +28,13 @@ Machine à états : `brouillon → envoye → relance_1 → relance_2 → confir
 
 **quittance** — `id`, `appel_id`, `date_generation`, `chemin_pdf`, `envoyee_le`.
 
-**echeance** — `id`, `bail_id`, `type`, `date_cible`, `date_rappel`, `statut` (`a_venir` | `notifiee` | `traitee` | `ignoree`), `payload` (jsonb), `notes`.
+**echeance** — `id`, `bail_id`, `type`, `date_cible`, `date_rappel`, `statut` (`a_venir` | `notifiee` | `traitee` | `ignoree`), `payload` (JSON), `notes`.
 
-**journal** — `id`, `ts`, `acteur` (`bailleur` | `systeme` | `locataire`), `action`, `entite`, `entite_id`, `details` (jsonb). Insertion seule, jamais de mise à jour.
+**journal** — `id`, `ts`, `acteur` (`bailleur` | `systeme` | `locataire`), `action`, `entite`, `entite_id`, `details` (JSON). Insertion seule, jamais de mise à jour.
 
-**parametres** — `cle`, `valeur` (jsonb) : mode d'envoi, délais de relance, emails de notification, jours de rappel.
+**parametres** — `cle`, `valeur` (JSON) : mode d'envoi, délais de relance, emails de notification, jours de rappel.
 
-Tous les montants sont en **centimes** (entier), jamais en flottant. Dates en `date`, horodatages en `timestamptz` UTC.
+Tous les montants sont en **centimes** (entier), jamais en flottant. Dates civiles en `AAAA-MM-JJ`, horodatages en ISO 8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`).
 
 ## 3. Règle d'or du calcul
 
@@ -82,7 +74,7 @@ Si le logement est en zone encadrée (Paris, Plaine Commune, Est Ensemble, Montp
 4. **Contrôle quotidien** : J+3 → relance 1, J+7 → relance 2, J+10 → `litige` + alerte franche au bailleur.
 5. **Quittance** : sur `confirme`, génération PDF (numéro d'appel, bail, période, montant, mention « quittance valant reçu, sous réserve d'encaissement effectif ») — téléchargeable, jamais envoyée automatiquement en mode assisté.
 
-Envois : SPF, DKIM et DMARC du domaine expéditeur configurés avant mise en production ; adresse d'expédition `gestion@<domaine>` avec `Reply-To` de la boîte réelle du bailleur.
+Envois : service transactionnel gratuit retenu pour la mise en service — **Brevo ou Resend, à trancher selon le domaine disponible** ; adresse d'expédition dédiée `gestion@<domaine>`, `Reply-To` vers la boîte réelle du bailleur, SPF, DKIM et DMARC du domaine configurés avant mise en production. La clé d'API est saisie par le bailleur dans le fichier de configuration local, jamais commitée.
 
 ## 6. Rappels au bailleur
 
@@ -94,17 +86,20 @@ Six écrans, mobile d'abord : tableau de bord (échéances imminentes, appels en
 
 ## 8. Sécurité et RGPD
 
-- Authentification du bailleur : magic link à usage unique, session 30 jours révocable ; option TOTP demandée à l'inscription.
-- RLS : le bailleur n'accède qu'à ses lignes ; la page de confirmation passe par une fonction RPC à jeton, sans compte anonyme large.
-- Chiffrement au repos côté service géré, sauvegarde quotidienne chiffrée, restauration testée.
+- Base SQLite chiffrée au repos (SQLCipher, clé en trousseau macOS) sur un disque chiffré par FileVault ; sauvegardes chiffrées (age ou GPG) vers disque externe et copie distante chiffrée.
+- Tableau de bord et page de confirmation joignables uniquement via le tunnel à URL stable ; certificat TLS du tunnel.
+- Authentification du bailleur : magic link à usage unique sur son adresse, session par cookie `HttpOnly` `Secure` `SameSite=Lax`, 30 jours révocable, option TOTP ; limitation de débit sur les routes d'authentification et sur la page de confirmation.
+- Un seul compte : pas de RLS ; chaque requête du tableau de bord vérifie la session, et la page de confirmation n'accède qu'à l'appel porté par le jeton.
+- En-têtes de sécurité (CSP stricte, `X-Frame-Options`, HSTS via le tunnel), pas de CDN tiers dans l'UI.
 - Conservation : après fin du bail, conservation 5 ans (prescription et obligations fiscales), puis anonymisation du locataire sur demande.
-- Journal d'audit consultable, purge automatique des jetons expirés.
+- Journal d'audit consultable, purge automatique des jetons expirés, rotation de la clé de signature documentée.
+- Restauration de sauvegarde testée une fois avant mise en service, puis une fois par an.
 
 ## 9. Découpage et recette
 
 | Lot | Contenu | Recette |
 |---|---|---|
-| L1 | Modèle de données, RLS, saisie du bail | Un bail complet se crée, un autre compte ne voit rien |
+| L1 | Modèle de données, saisie du bail, authentification | Un bail complet se crée, un magic link ouvre la session, une requête sans session est refusée |
 | L2 | Génération des appels, calcul des montants, calendrier | Appels du mois corrects sur 12 mois glissants, y compris mois courts et changement d'heure |
 | L3 | Envoi, confirmation par lien, relances | Mail reçu, confirmation horodatée, double clic sans doublon, relances aux bons jours |
 | L4 | Quittance PDF, historique, journal | Quittance conforme téléchargeable, chronologie complète |

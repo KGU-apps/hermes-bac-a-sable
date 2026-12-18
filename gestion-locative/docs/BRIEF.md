@@ -1,7 +1,7 @@
 # Brief — Gestion locative LMNP (appartement meublé)
 
-Version 0.1 — 2026-12-18 — auteur : agent de veille (kguveille), commanditaire : kg
-Statut : **à valider** (voir `QUESTIONS.md`)
+Version 0.2 — 2026-12-18 — auteur : agent de veille (kguveille), commanditaire : kg
+Statut : périmètre validé, architecture actée le 2026-12-18 (voir `QUESTIONS.md`, section « Décidé »). Reste à traiter avant codage : données du bail (Q6).
 
 ## 1. Contexte
 
@@ -11,7 +11,7 @@ Aujourd'hui, tout repose sur sa mémoire et sa boîte mail. Les oublis coûtent 
 
 ## 2. Objectif
 
-Un outil qui (1) envoie automatiquement les appels de fonds mensuels au locataire, (2) trace la confirmation du locataire, (3) alerte le bailleur en cas de non-confirmation, et (4) lui rappelle chaque échéance du bail à l'avance. Tout est historisé : période, montant, date d'envoi, date de confirmation, relances, quittance.
+Un outil qui (1) prépare puis envoie les appels de fonds mensuels au locataire — envoi assisté par défaut, mode automatique disponible en réglage —, (2) trace la confirmation du locataire, (3) alerte le bailleur en cas de non-confirmation, et (4) lui rappelle chaque échéance du bail à l'avance. Tout est historisé : période, montant, date d'envoi, date de confirmation, relances, quittance.
 
 ## 3. Utilisateurs
 
