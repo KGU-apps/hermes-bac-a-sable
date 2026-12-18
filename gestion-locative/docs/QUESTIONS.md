@@ -2,14 +2,11 @@
 
 ## Trancher avant développement
 
-**Q6 — Quelles dates et quels montants pour le bail ?**
-À fournir sans données nominatives : date de début, durée (1 an ou 9 mois), date de fin prévue, loyer hors charges, provisions sur charges, jour d'échéance, dépôt de garantie, présence d'une clause de révision et son trimestre de référence IRL, code postal. Vous pourrez tout saisir dans l'interface après livraison ; les fournir ici permet de tester sur des valeurs réelles.
+**Q6 — Quelles dates et quels montants pour le bail ?** → **Répondu le 2026-12-18**, consigné dans `BAIL.md` : début 2026-07-01, fin 2027-07-01, un an reconductible, 1 340 € HC + 80 € de provisions, échéance le 3, dépôt 2 800 €, **pas de clause de révision**, 75017.
 
-**Q7 — Alertes : canal ?**
-Défaut : Telegram (déjà en place côté agent) pour tout événement sensible, digest hebdomadaire par mail. Variante : tout par mail.
+**Q7 — Alertes : canal ?** → **Répondu le 2026-12-18** : Telegram pour les événements sensibles, digest hebdomadaire par mail. Réglable dans l'interface.
 
-**Q8 — Rythme de mise en œuvre ?**
-Défaut : lots L1 à L3 en premier (saisie du bail, calcul et envoi des appels, confirmations et relances), livrés et testés avant L4 à L6. Les rappels d'échéances (L5) suivent immédiatement, ce sont eux qui protègent le calendrier.
+**Q8 — Rythme de mise en œuvre ?** → défaut appliqué faute de réponse : lots L1 à L3 en premier (saisie du bail, calcul et envoi des appels, confirmations et relances), livrés et testés avant L4 à L6. Les rappels d'échéances (L5) suivent immédiatement, ce sont eux qui protègent le calendrier.
 
 ---
 

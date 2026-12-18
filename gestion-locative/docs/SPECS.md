@@ -47,7 +47,7 @@ Montant de l'appel = `loyer_hc` + `provisions_charges` du bail, arrondi au centi
 | Échéance | Date cible | Rappel | Source |
 |---|---|---|---|
 | Appel mensuel | `jour_echeance` du mois, ramené au dernier jour si le mois est plus court | J-3 | Usage contractuel |
-| Révision annuelle du loyer | Date anniversaire du bail (ou date prévue à la clause) | J-60 | [service-public F13723](https://www.service-public.gouv.fr/particuliers/vosdroits/F13723), [F1311](https://www.service-public.gouv.fr/particuliers/vosdroits/F1311), [ANIL](https://www.anil.org/votre-besoin/louer/le-loyer/modalites-de-revision-du-loyer-en-cours-de-bail/) |
+| Révision annuelle du loyer (**inactive ici, pas de clause**) | Date anniversaire du bail (ou date prévue à la clause) | 2027-07-01, rappel J-60 | [service-public F13723](https://www.service-public.gouv.fr/particuliers/vosdroits/F13723), [F1311](https://www.service-public.gouv.fr/particuliers/vosdroits/F1311), [ANIL](https://www.anil.org/votre-besoin/louer/le-loyer/modalites-de-revision-du-loyer-en-cours-de-bail/) |
 | Fenêtre d'envoi du congé bailleur | de J-180 à J-90 avant échéance (préavis 3 mois, bail meublé) | J-120 | [service-public F929](https://www.service-public.gouv.fr/particuliers/vosdroits/F929), [ANIL (fin de bail meublé)](https://www.anil.org/votre-besoin/louer/type-de-location/location-meublee/fin-du-bail/) |
 | Préavis locataire (congé du preneur) | 1 mois en meublé à compter de la réception | immédiat | [service-public F1168](https://www.service-public.gouv.fr/particuliers/vosdroits/F1168) |
 | Restitution du dépôt de garantie | 1 mois maximum après remise des clés en meublé | J+30 | Loi n° 89-462 du 6 juillet 1989, art. 25-4 |
@@ -56,6 +56,9 @@ Montant de l'appel = `loyer_hc` + `provisions_charges` du bail, arrondi au centi
 | Déclaration LMNP (millésime N-1) | Mai-juin (campagne 2031-SD) | J-15 | Campagne déclarative annuelle |
 
 **Révision IRL — calcul et garde-fous.**
+
+**Le bail de référence n'a pas de clause de révision (voir `BAIL.md`) : la révision est donc inactive.** Le 1er juillet reste un jalon d'échéance, l'outil rappelle l'anniversaire, affiche « pas de clause de révision : aucune hausse possible » et signale qu'il faut l'inscrire dans le prochain bail. Le calcul ci-dessous ne s'active que si `clause_revision = vrai`.
+
 Plafond = `loyer_hc × (IRL_trimestre_de_référence_année_N / IRL_trimestre_de_référence_année_de_signature)`, quatre décimales, arrondi au centime. L'IRL retenu est celui publié par l'INSEE pour le trimestre de référence du bail, **dans sa dernière valeur publiée avant la date anniversaire**. L'outil :
 
 1. refuse la révision si le bail n'a pas de clause de révision ;
